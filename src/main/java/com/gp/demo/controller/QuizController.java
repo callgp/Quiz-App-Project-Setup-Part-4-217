@@ -4,6 +4,8 @@ import com.gp.demo.Question;
 import com.gp.demo.service.QuestionService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,22 +17,24 @@ public class QuizController {
     @Autowired
     QuestionService questionService;
     @GetMapping("allQuestions")
-    public List<Question> getAllQuestions(){
+    public ResponseEntity<List<Question>> getAllQuestions(){
          return questionService.getAllQuestions();
     }
 
     @GetMapping("category/{category}")
-    public List<Question> getQuestionBYCategory(@PathVariable String category){
-       return questionService.getQuestionBYCategory(category);
+    public ResponseEntity<List<Question>> getQuestionBYCategory(@PathVariable String category){
+      // return questionService.getQuestionBYCategory(category);
+        return questionService.getQuestionBYCategory(category);
    }
 
     @PostMapping("add")
-    public String addQuestion(@RequestBody Question question){
+    public ResponseEntity<String> addQuestion(@RequestBody Question question){
+      //  return questionService.addQuestion(question);
         return questionService.addQuestion(question);
        // return "success";
     }
     @PutMapping("{id}")
-    public Question updateQuestion(@PathVariable Integer id, @RequestBody Question updatedQuestion) {
+    public ResponseEntity<Question> updateQuestion(@PathVariable Integer id, @RequestBody Question updatedQuestion) {
         return questionService.updateQuestion(id, updatedQuestion);
     }
 

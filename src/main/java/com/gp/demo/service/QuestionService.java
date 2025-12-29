@@ -3,8 +3,11 @@ package com.gp.demo.service;
 import com.gp.demo.Question;
 import com.gp.demo.dao.QuestionDao;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -12,23 +15,41 @@ public class QuestionService {
 
     @Autowired
     QuestionDao questionDao;
-    public List<Question> getAllQuestions() {
-        return questionDao.findAll();
+    public ResponseEntity<List<Question>> getAllQuestions() {
+        try {
+            return new ResponseEntity<>(questionDao.findAll(), HttpStatus.OK);
+        } catch(Exception e){
+            e.printStackTrace();
+        }
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
-    public List<Question> getQuestionBYCategory(String category) {
-        return questionDao.findByCategory(category);
+    public ResponseEntity<List<Question>> getQuestionBYCategory(String category) {
+       // return questionDao.findByCategory(category);
+        try {
+            return new ResponseEntity<>(questionDao.findByCategory(category), HttpStatus.OK);
+    } catch(Exception e){
+        e.printStackTrace();
+    }
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
-    public String addQuestion(Question question) {
-         questionDao.save(question);
-         return "success";
+    public ResponseEntity<String> addQuestion(Question question) {
+        try {
+            questionDao.save(question);
+       // return new ResponseEntity<>(questionDao.save(question), HttpStatus.OK);
+        //try {
+        return new ResponseEntity<>( "success",HttpStatus.CREATED);
+    } catch(Exception e){
+        e.printStackTrace();
+    }
+        return new ResponseEntity<>("Failed to add question", HttpStatus.BAD_REQUEST);
     }
 
-    public Question updateQuestion(Integer id, Question updatedQuestion) {
-        Question existing = questionDao.findById(id)
+    public ResponseEntity<Question> updateQuestion(Integer id, Question updatedQuestion) {
+        try {
+            Question existing = questionDao.findById(id)
                 .orElseThrow(() -> new RuntimeException("Question not found"));
-
         existing.setCategory(updatedQuestion.getCategory());
         existing.setDifficultylevel(updatedQuestion.getDifficultylevel());
         existing.setOption1(updatedQuestion.getOption1());
@@ -37,11 +58,22 @@ public class QuestionService {
         existing.setOption4(updatedQuestion.getOption4());
         existing.setQuestionTitle(updatedQuestion.getQuestionTitle());
         existing.setRightAnswer(updatedQuestion.getRightAnswer());
-
-        return questionDao.save(existing);
+        //return questionDao.save(existing);
+        return new ResponseEntity<>(questionDao.save(existing),HttpStatus.OK);
+    } catch(Exception e){
+        e.printStackTrace();
+    }
+        //return new ResponseEntity<Question>(null, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
     }
 
-    public void deleteQuestion(Integer id) {
-        questionDao.deleteById(id);
+    public ResponseEntity<String> deleteQuestion(Integer id) {
+        try {
+            questionDao.deleteById(id);
+            return new ResponseEntity<>("Question deleted successfully", HttpStatus.OK);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return new ResponseEntity<>("Failed to delete question", HttpStatus.BAD_REQUEST);
     }
 }
